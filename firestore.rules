@@ -1,0 +1,46 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuthorized() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.token.email));
+    }
+
+    function role() {
+      return get(/databases/$(database)/documents/admins/$(request.auth.token.email)).data.role;
+    }
+
+    function isFullAdmin() {
+      return isAuthorized() && role() == "admin";
+    }
+
+    // Propiedades: cualquiera puede leer (catálogo público),
+    // solo un usuario autorizado (admin o agente) puede crear/editar/eliminar.
+    match /properties/{propertyId} {
+      allow read: if true;
+      allow write: if isAuthorized();
+    }
+
+    // Leads: cualquier visitante puede crear una consulta desde el sitio,
+    // pero solo un usuario autorizado puede leerlas o gestionarlas.
+    match /leads/{leadId} {
+      allow create: if true;
+      allow read, update, delete: if isAuthorized();
+    }
+
+    // Clientes: solo accesibles para admins (no agentes).
+    match /clients/{clientId} {
+      allow read, write: if isFullAdmin();
+    }
+
+    // Usuarios del panel: solo admins pueden ver/gestionar la lista.
+    match /admins/{email} {
+      allow read, write: if isFullAdmin();
+    }
+  }
+}

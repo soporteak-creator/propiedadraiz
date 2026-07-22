@@ -1,0 +1,40 @@
+import type { Lead } from "@/types/lead";
+
+export const sampleLeads: Lead[] = [
+  {
+    id: "lead-1",
+    propertyId: "1",
+    propertyTitle: "Casa amplia con jardín y quincho",
+    nombre: "María González",
+    telefono: "+56 9 1234 5678",
+    email: "maria.gonzalez@example.com",
+    mensaje: "¿Cuándo podría visitar la propiedad este fin de semana?",
+    estado: "nuevo",
+    notas: "",
+    createdAt: Date.now() - 1000 * 60 * 60 * 5,
+  },
+  {
+    id: "lead-2",
+    propertyId: "2",
+    propertyTitle: "Departamento moderno con terraza",
+    nombre: "Pedro Ramírez",
+    telefono: "+56 9 8765 4321",
+    email: "pedro.ramirez@example.com",
+    mensaje: "Me interesa arrendar, ¿aceptan mascotas?",
+    estado: "contactado",
+    notas: "Se le respondió por WhatsApp, espera confirmación de visita.",
+    createdAt: Date.now() - 1000 * 60 * 60 * 24,
+  },
+  {
+    id: "lead-3",
+    propertyId: "general",
+    propertyTitle: "Consulta general",
+    nombre: "Camila Rojas",
+    telefono: "+56 9 4444 7777",
+    email: "camila.rojas@example.com",
+    mensaje: "Busco departamento de 2 dormitorios en Providencia o Ñuñoa, hasta UF 4.000.",
+    estado: "nuevo",
+    notas: "",
+    createdAt: Date.now() - 1000 * 60 * 60 * 2,
+  },
+];
