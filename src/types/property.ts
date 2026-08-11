@@ -1,6 +1,6 @@
 export type PropertyOperation = "venta" | "arriendo";
 
-export type PropertyType = "casa" | "depto" | "studio";
+export type PropertyType = "casa" | "depto" | "oficina";
 
 export type PropertyEstado = "disponible" | "reservada" | "arrendada" | "vendida";
 
@@ -27,5 +27,7 @@ export interface Property {
   anoConstruccion?: string;
   img: string;
   images?: string[];
+  seoTitle?: string;
+  seoDescription?: string;
   createdAt: number;
 }

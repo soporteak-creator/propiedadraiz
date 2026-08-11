@@ -38,9 +38,15 @@ service cloud.firestore {
       allow read, write: if isFullAdmin();
     }
 
-    // Usuarios del panel: solo admins pueden ver/gestionar la lista.
+    // Usuarios del panel: los admins pueden ver/gestionar toda la lista,
+    // y cualquier usuario firmado puede leer su propio documento para
+    // saber cuál es su rol al iniciar sesión.
     match /admins/{email} {
-      allow read, write: if isFullAdmin();
+      allow read: if isFullAdmin() || (isSignedIn() && request.auth.token.email == email);
+      allow write: if isFullAdmin();
+      // Cualquier usuario puede editar su propio nombre (no su rol).
+      allow update: if isSignedIn() && request.auth.token.email == email &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(["nombre"]);
     }
   }
 }

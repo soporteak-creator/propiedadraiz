@@ -1,11 +1,28 @@
 import Image from "next/image";
+import { Phone, Mail } from "lucide-react";
 import { WHATSAPP_DISPLAY, whatsappLink } from "@/lib/contact-info";
+import WhatsAppIcon from "./icons/WhatsAppIcon";
 import ContactForm from "./ContactForm";
 
 const CARDS = [
-  { icon: "📞", title: "Llámanos", text: WHATSAPP_DISPLAY, href: `tel:${WHATSAPP_DISPLAY.replace(/\s|X/g, "")}` },
-  { icon: "💬", title: "WhatsApp", text: "Respuesta en minutos", href: whatsappLink() },
-  { icon: "✉️", title: "Email", text: "raizpropiedadesoporte@gmail.com", href: "mailto:raizpropiedadesoporte@gmail.com" },
+  {
+    icon: Phone,
+    title: "Llámanos",
+    text: WHATSAPP_DISPLAY,
+    href: `tel:${WHATSAPP_DISPLAY.replace(/\s|X/g, "")}`,
+  },
+  {
+    icon: WhatsAppIcon,
+    title: "WhatsApp",
+    text: "Respuesta en minutos",
+    href: whatsappLink(),
+  },
+  {
+    icon: Mail,
+    title: "Email",
+    text: "raizpropiedadesoporte@gmail.com",
+    href: "mailto:raizpropiedadesoporte@gmail.com",
+  },
 ];
 
 export default function ContactoSection() {
@@ -44,7 +61,7 @@ export default function ContactoSection() {
               rel={card.href.startsWith("http") ? "noopener noreferrer" : undefined}
               className="rounded-[10px] border border-verde-claro/25 bg-verde-claro/12 p-5 text-center transition hover:border-verde"
             >
-              <div className="mb-2 text-3xl">{card.icon}</div>
+              <card.icon className="mx-auto mb-2.5 h-8 w-8 text-verde" strokeWidth={1.5} />
               <h4 className="mb-1 text-[15px] font-semibold text-verde">{card.title}</h4>
               <p className="text-sm text-gris-suave">{card.text}</p>
             </a>

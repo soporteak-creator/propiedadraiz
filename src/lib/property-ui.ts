@@ -1,5 +1,7 @@
 import type { Property } from "@/types/property";
 
 export function getIcono(tipo: Property["tipo"]) {
-  return tipo === "casa" ? "🏠" : "🏢";
+  if (tipo === "casa") return "🏠";
+  if (tipo === "oficina") return "💼";
+  return "🏢";
 }

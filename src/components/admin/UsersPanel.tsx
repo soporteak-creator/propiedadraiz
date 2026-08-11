@@ -17,7 +17,7 @@ export default function UsersPanel({
 }: {
   users: AdminUser[];
   currentEmail: string;
-  onAdd: (email: string, role: AdminRole, nombre: string) => Promise<void>;
+  onAdd: (email: string, role: AdminRole, nombre: string) => Promise<{ inviteSent: boolean }>;
   onUpdateRole: (email: string, role: AdminRole) => Promise<void>;
   onRemove: (email: string) => Promise<void>;
 }) {
@@ -27,6 +27,7 @@ export default function UsersPanel({
   const [role, setRole] = useState<AdminRole>("agente");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -36,9 +37,14 @@ export default function UsersPanel({
     }
     setError("");
     setSaving(true);
-    await onAdd(email.trim().toLowerCase(), role, nombre.trim());
+    const result = await onAdd(email.trim().toLowerCase(), role, nombre.trim());
     setSaving(false);
     setFormOpen(false);
+    setNotice(
+      result.inviteSent
+        ? `✅ Se agregó a ${email.trim()} y se le envió un correo para que cree su contraseña.`
+        : `⚠️ Se agregó a ${email.trim()}, pero no se pudo enviar el correo de invitación. Puedes crear su cuenta manualmente en Firebase Authentication.`
+    );
     setEmail("");
     setNombre("");
     setRole("agente");
@@ -53,10 +59,11 @@ export default function UsersPanel({
 
   return (
     <div>
-      <div className="mb-4 rounded-md border border-dorado/40 bg-dorado/10 px-4 py-2.5 text-xs text-verde">
-        Antes de agregar a alguien, esa persona necesita tener una cuenta creada en Firebase
-        Authentication con ese mismo email.
-      </div>
+      {notice && (
+        <div className="mb-4 rounded-md border border-dorado/40 bg-dorado/10 px-4 py-2.5 text-xs text-verde">
+          {notice}
+        </div>
+      )}
 
       <div className="mb-4 flex justify-end">
         <button

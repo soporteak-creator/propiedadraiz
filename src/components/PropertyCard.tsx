@@ -2,9 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import type { Property } from "@/types/property";
 import { getIcono } from "@/lib/property-ui";
 import { formatPropertyPrecio } from "@/lib/format-precio";
+import { useFavorites } from "@/hooks/useFavorites";
+import { propertyUrlSegment } from "@/lib/slug";
 
 export default function PropertyCard({
   property,
@@ -13,12 +16,26 @@ export default function PropertyCard({
   property: Property;
   onConsultar: (property: Property) => void;
 }) {
+  const { isFavorite, toggle } = useFavorites();
+  const favorito = isFavorite(property.id);
+
   return (
     <Link
-      href={`/propiedad?id=${property.id}`}
+      href={`/propiedad/${propertyUrlSegment(property)}`}
       className="group overflow-hidden rounded-xl border border-borde bg-white transition hover:-translate-y-1 hover:shadow-[0_8px_28px_rgba(0,0,0,0.1)]"
     >
       <div className="relative flex h-40 items-center justify-center overflow-hidden bg-crema-oscuro">
+        <button
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggle(property.id);
+          }}
+          aria-label={favorito ? "Quitar de favoritos" : "Agregar a favoritos"}
+          className="absolute bottom-2.5 right-2.5 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-gris-suave shadow transition hover:text-red-500"
+        >
+          <Heart className="h-[18px] w-[18px]" fill={favorito ? "#e0455f" : "none"} color={favorito ? "#e0455f" : "currentColor"} />
+        </button>
         {property.img ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={property.img} alt={property.titulo} className="h-full w-full object-cover" />
@@ -48,8 +65,8 @@ export default function PropertyCard({
         )}
       </div>
       <div className="p-3.5">
-        <div className="text-xl text-verde">{formatPropertyPrecio(property)}</div>
-        <div className="mb-2.5 text-sm text-gris-suave">
+        <div className="text-xl font-bold text-verde">{formatPropertyPrecio(property)}</div>
+        <div className="mb-2.5 text-base text-gris-suave">
           {property.titulo} · {property.comuna}
         </div>
         <div className="flex gap-3 border-t border-crema-oscuro pt-2.5 text-[13px] text-gris-suave">

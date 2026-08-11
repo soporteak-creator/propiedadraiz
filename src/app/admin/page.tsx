@@ -9,6 +9,7 @@ import AdminPanel from "@/components/admin/AdminPanel";
 import LeadsPanel from "@/components/admin/LeadsPanel";
 import ClientsPanel from "@/components/admin/ClientsPanel";
 import UsersPanel from "@/components/admin/UsersPanel";
+import ProfilePanel from "@/components/admin/ProfilePanel";
 import { auth, isFirebaseConfigured } from "@/lib/firebase";
 import {
   createProperty,
@@ -27,10 +28,12 @@ import {
 } from "@/lib/clients";
 import {
   addAdminUser,
-  getAdminRole,
+  getAdminUser,
   removeAdminUser,
+  requestPasswordReset,
   subscribeToAdminUsers,
   updateAdminRole,
+  updateOwnNombre,
 } from "@/lib/admin-users";
 import { sampleProperties } from "@/data/sample-properties";
 import { sampleLeads } from "@/data/sample-leads";
@@ -41,12 +44,20 @@ import type { Lead } from "@/types/lead";
 import type { Client } from "@/types/client";
 import type { AdminRole, AdminUser } from "@/types/admin-user";
 
-type Tab = "propiedades" | "leads" | "clientes" | "usuarios";
+type Tab = "propiedades" | "leads" | "clientes" | "usuarios" | "perfil";
+
+const ROLE_LABEL: Record<AdminRole, string> = {
+  admin: "Administrador",
+  agente: "Agente",
+};
 
 export default function AdminPage() {
   const [user, setUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(!isFirebaseConfigured);
   const [role, setRole] = useState<AdminRole | null>(isFirebaseConfigured ? null : "admin");
+  const [currentAdminUser, setCurrentAdminUser] = useState<AdminUser | null>(
+    isFirebaseConfigured ? null : sampleAdminUsers[0]
+  );
   const [roleCheckedFor, setRoleCheckedFor] = useState<string | null>(
     isFirebaseConfigured ? null : "demo"
   );
@@ -67,10 +78,18 @@ export default function AdminPage() {
 
   useEffect(() => {
     if (!isFirebaseConfigured || !user?.email) return;
-    getAdminRole(user.email).then((r) => {
-      setRole(r);
-      setRoleCheckedFor(user.email!);
-    });
+    getAdminUser(user.email)
+      .then((adminUser) => {
+        setRole(adminUser?.role ?? null);
+        setCurrentAdminUser(adminUser);
+        setRoleCheckedFor(user.email!);
+      })
+      .catch((err) => {
+        console.error("No se pudo verificar el rol del usuario:", err);
+        setRole(null);
+        setCurrentAdminUser(null);
+        setRoleCheckedFor(user.email!);
+      });
   }, [user]);
 
   useEffect(() => {
@@ -168,9 +187,9 @@ export default function AdminPage() {
   async function handleAddAdminUser(email: string, newRole: AdminRole, nombre: string) {
     if (!isFirebaseConfigured) {
       setAdminUsers((prev) => [...prev, { email, role: newRole, nombre, createdAt: Date.now() }]);
-      return;
+      return { inviteSent: true };
     }
-    await addAdminUser(email, newRole, nombre);
+    return addAdminUser(email, newRole, nombre);
   }
 
   async function handleUpdateAdminRole(email: string, newRole: AdminRole) {
@@ -189,6 +208,21 @@ export default function AdminPage() {
     await removeAdminUser(email);
   }
 
+  async function handleUpdateOwnNombre(nombre: string) {
+    if (!currentAdminUser) return;
+    if (!isFirebaseConfigured) {
+      setCurrentAdminUser({ ...currentAdminUser, nombre });
+      return;
+    }
+    await updateOwnNombre(currentAdminUser.email, nombre);
+    setCurrentAdminUser({ ...currentAdminUser, nombre });
+  }
+
+  async function handleRequestOwnPasswordReset() {
+    if (!currentAdminUser || !isFirebaseConfigured) return;
+    await requestPasswordReset(currentAdminUser.email);
+  }
+
   if (!authChecked || (user && !roleChecked)) return null;
 
   const showLogin = isFirebaseConfigured && !user;
@@ -203,6 +237,7 @@ export default function AdminPage() {
           { value: "usuarios", label: "Usuarios" },
         ] as { value: Tab; label: string }[])
       : []),
+    { value: "perfil", label: "Perfil" },
   ];
 
   return (
@@ -220,7 +255,7 @@ export default function AdminPage() {
             </p>
             <button
               onClick={() => signOut(auth)}
-              className="rounded-md border border-borde px-4 py-2 text-base text-gris-suave transition hover:bg-crema"
+              className="rounded-md bg-verde px-4 py-2 text-base font-semibold text-white transition hover:bg-verde-med"
             >
               Cerrar sesión
             </button>
@@ -235,11 +270,23 @@ export default function AdminPage() {
             )}
 
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-2xl text-verde">Panel de Administración</h2>
+              <div>
+                <h2 className="text-2xl text-verde">Panel de Administración</h2>
+                {currentAdminUser && (
+                  <p className="mt-1 text-sm text-gris-suave">
+                    ¡Hola, {currentAdminUser.nombre || currentAdminUser.email}!{" "}
+                    {role && (
+                      <span className="rounded-full bg-verde-claro/15 px-2 py-0.5 text-[12px] font-semibold text-verde">
+                        {ROLE_LABEL[role]}
+                      </span>
+                    )}
+                  </p>
+                )}
+              </div>
               {isFirebaseConfigured && (
                 <button
                   onClick={() => signOut(auth)}
-                  className="rounded-md border border-borde px-4 py-2 text-base text-gris-suave transition hover:bg-crema"
+                  className="rounded-md bg-verde px-4 py-2 text-base font-semibold text-white transition hover:bg-verde-med"
                 >
                   Cerrar sesión
                 </button>
@@ -298,6 +345,13 @@ export default function AdminPage() {
                 onAdd={handleAddAdminUser}
                 onUpdateRole={handleUpdateAdminRole}
                 onRemove={handleRemoveAdminUser}
+              />
+            )}
+            {tab === "perfil" && currentAdminUser && (
+              <ProfilePanel
+                currentUser={currentAdminUser}
+                onUpdateNombre={handleUpdateOwnNombre}
+                onRequestPasswordReset={handleRequestOwnPasswordReset}
               />
             )}
           </div>

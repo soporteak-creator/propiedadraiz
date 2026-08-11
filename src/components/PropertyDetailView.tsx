@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -9,6 +8,8 @@ import PropertyDetailActions from "@/components/PropertyDetailActions";
 import PropertyMap from "@/components/PropertyMap";
 import PropertyGallery from "@/components/PropertyGallery";
 import SimilarProperties from "@/components/SimilarProperties";
+import ShareButtons from "@/components/ShareButtons";
+import FavoriteButton from "@/components/FavoriteButton";
 import { getPropertyById, getSimilarProperties } from "@/lib/properties";
 import { formatPropertyPrecio } from "@/lib/format-precio";
 import type { Property } from "@/types/property";
@@ -28,10 +29,7 @@ const ESTADO_BANNER: Record<string, { text: string; className: string } | undefi
   },
 };
 
-export default function PropertyDetailView() {
-  const searchParams = useSearchParams();
-  const id = searchParams.get("id");
-
+export default function PropertyDetailView({ id }: { id: string }) {
   const [property, setProperty] = useState<Property | null>(null);
   const [similares, setSimilares] = useState<Property[]>([]);
   const [loadedId, setLoadedId] = useState<string | null>(null);
@@ -112,6 +110,11 @@ export default function PropertyDetailView() {
         <h1 className="mb-1 font-serif text-3xl text-verde sm:text-4xl">{property.titulo}</h1>
         <p className="mb-4 text-base text-gris-suave">{property.comuna}</p>
         <div className="mb-6 text-3xl text-verde">{formatPropertyPrecio(property)}</div>
+
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <ShareButtons property={property} />
+          <FavoriteButton propertyId={property.id} />
+        </div>
 
         <div className="mb-6 flex flex-wrap gap-4 border-y border-borde py-4 text-base text-gris-suave">
           {property.dorm !== "0" && <span>🛏 {property.dorm} dormitorios</span>}

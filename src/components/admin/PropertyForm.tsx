@@ -27,6 +27,8 @@ const DEFAULT_DRAFT: PropertyDraft = {
   anoConstruccion: "",
   img: "",
   images: [],
+  seoTitle: "",
+  seoDescription: "",
 };
 
 export default function PropertyForm({
@@ -152,7 +154,7 @@ export default function PropertyForm({
           >
             <option value="casa">Casa</option>
             <option value="depto">Departamento</option>
-            <option value="studio">Studio</option>
+            <option value="oficina">Oficina</option>
           </select>
         </label>
 
@@ -179,6 +181,44 @@ export default function PropertyForm({
             className="min-h-[70px] resize-y rounded-md border border-borde px-3 py-2 text-base outline-none focus:border-verde"
           />
         </label>
+
+        <div className="col-span-full rounded-md border border-dorado/30 bg-dorado/5 p-3.5">
+          <div className="mb-3">
+            <span className="text-sm font-semibold text-verde">SEO para Google (opcional)</span>
+            <p className="text-xs text-gris-suave">
+              Si los dejas vacíos, se arman automáticamente con el título, precio y descripción de
+              arriba.
+            </p>
+          </div>
+          <label className="mb-3 flex flex-col gap-1">
+            <span className="text-[13px] uppercase tracking-[.05em] text-gris-suave">
+              Título para Google
+            </span>
+            <input
+              value={draft.seoTitle}
+              onChange={(e) => set("seoTitle", e.target.value)}
+              placeholder="Ej: Casa 4D/3B en Las Condes con jardín — UF 8.500"
+              className="rounded-md border border-borde px-3 py-2 text-base outline-none focus:border-verde"
+            />
+            <span className="text-xs text-gris-suave">
+              {(draft.seoTitle ?? "").length}/60 caracteres recomendados
+            </span>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-[13px] uppercase tracking-[.05em] text-gris-suave">
+              Descripción para Google
+            </span>
+            <textarea
+              value={draft.seoDescription}
+              onChange={(e) => set("seoDescription", e.target.value)}
+              placeholder="Resumen atractivo de la propiedad para que aparezca en los resultados de búsqueda…"
+              className="min-h-[60px] resize-y rounded-md border border-borde px-3 py-2 text-base outline-none focus:border-verde"
+            />
+            <span className="text-xs text-gris-suave">
+              {(draft.seoDescription ?? "").length}/155 caracteres recomendados
+            </span>
+          </label>
+        </div>
 
         <label className="flex flex-col gap-1">
           <span className="text-[13px] uppercase tracking-[.05em] text-gris-suave">Precio</span>

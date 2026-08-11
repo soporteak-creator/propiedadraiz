@@ -1,21 +1,23 @@
+import { Scale, FileSearch, FileSignature, Handshake } from "lucide-react";
+
 const CARDS = [
   {
-    icon: "⚖️",
+    icon: Scale,
     title: "Revisión de contratos",
     text: "Nuestros abogados revisan y redactan cada cláusula para protegerte ante cualquier contingencia legal.",
   },
   {
-    icon: "🔍",
+    icon: FileSearch,
     title: "Estudio de títulos",
     text: "Verificamos el historial legal de la propiedad: hipotecas, gravámenes, prohibiciones y dominio vigente.",
   },
   {
-    icon: "📋",
+    icon: FileSignature,
     title: "Promesas y escrituras",
     text: "Redacción de promesas de compraventa y gestión ante notaría y Conservador de Bienes Raíces.",
   },
   {
-    icon: "🤝",
+    icon: Handshake,
     title: "Asesoría en arriendo",
     text: "Contratos de arrendamiento sólidos que resguardan a propietarios e inquilinos con plena validez legal.",
   },
@@ -24,7 +26,7 @@ const CARDS = [
 export default function LegalSection() {
   return (
     <section id="legal" className="scroll-mt-[68px] bg-verde px-4 py-16 text-white sm:px-8">
-      <div className="mx-auto max-w-[860px]">
+      <div className="mx-auto max-w-[1140px]">
         <div className="mb-4 text-[13px] uppercase tracking-[.18em] text-dorado-claro">
           Respaldo profesional
         </div>
@@ -43,7 +45,7 @@ export default function LegalSection() {
               key={card.title}
               className="rounded-[10px] border border-white/[.13] bg-white/[.07] p-5"
             >
-              <div className="mb-3 text-4xl">{card.icon}</div>
+              <card.icon className="mb-3 h-9 w-9 text-dorado-claro" strokeWidth={1.5} />
               <h3 className="mb-2 text-base font-semibold text-dorado-claro">{card.title}</h3>
               <p className="text-sm leading-relaxed text-white/65">{card.text}</p>
             </div>

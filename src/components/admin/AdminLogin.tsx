@@ -3,12 +3,15 @@
 import { useState } from "react";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "@/lib/firebase";
+import { requestPasswordReset } from "@/lib/admin-users";
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
+  const [resetLoading, setResetLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -20,6 +23,23 @@ export default function AdminLogin() {
       setError("Correo o contraseña incorrectos.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleForgotPassword() {
+    if (!email.trim()) {
+      setError("Escribe tu email arriba y luego toca \"¿Olvidaste tu contraseña?\".");
+      return;
+    }
+    setError("");
+    setResetLoading(true);
+    try {
+      await requestPasswordReset(email.trim());
+      setResetSent(true);
+    } catch {
+      setError("No pudimos enviar el correo. Verifica el email e intenta de nuevo.");
+    } finally {
+      setResetLoading(false);
     }
   }
 
@@ -51,12 +71,25 @@ export default function AdminLogin() {
           />
         </label>
         {error && <p className="text-sm text-red-600">{error}</p>}
+        {resetSent && (
+          <p className="text-sm text-verde">
+            ✅ Te enviamos un correo a {email} para que definas una contraseña nueva.
+          </p>
+        )}
         <button
           type="submit"
           disabled={loading}
           className="mt-2 rounded-md bg-verde py-2.5 text-base font-semibold text-white transition hover:bg-verde-med disabled:opacity-60"
         >
           {loading ? "Ingresando…" : "Ingresar"}
+        </button>
+        <button
+          type="button"
+          onClick={handleForgotPassword}
+          disabled={resetLoading}
+          className="text-sm text-gris-suave underline-offset-2 transition hover:text-verde hover:underline disabled:opacity-60"
+        >
+          {resetLoading ? "Enviando…" : "¿Olvidaste tu contraseña?"}
         </button>
       </form>
     </div>

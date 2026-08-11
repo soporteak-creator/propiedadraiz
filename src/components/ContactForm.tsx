@@ -31,7 +31,7 @@ export default function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div className="mx-auto max-w-[720px] rounded-xl border border-verde-claro/15 bg-verde-claro/6 p-10 text-center">
+      <div className="mx-auto max-w-[720px] rounded-xl border border-verde-claro/40 bg-white p-10 text-center">
         <p className="mb-2 text-xl text-verde">✅ Consulta enviada correctamente.</p>
         <p className="text-base text-gris-suave">
           El equipo de Propiedad Raíz te contactará a la brevedad.
@@ -43,7 +43,7 @@ export default function ContactForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mx-auto flex max-w-[720px] flex-col gap-4 rounded-xl border border-verde-claro/15 bg-verde-claro/6 p-10 text-left"
+      className="mx-auto flex max-w-[720px] flex-col gap-4 rounded-xl border border-verde-claro/40 bg-white p-10 text-left"
     >
       <input
         type="text"
@@ -64,7 +64,7 @@ export default function ContactForm() {
             value={nombre}
             onChange={(e) => setNombre(e.target.value)}
             placeholder="Tu nombre"
-            className="rounded-md border border-borde px-3 py-2 text-base outline-none focus:border-verde"
+            className="rounded-md border border-verde-claro/35 px-3 py-2 text-base outline-none focus:border-verde"
           />
         </label>
         <label className="flex flex-col gap-1">
@@ -76,7 +76,7 @@ export default function ContactForm() {
             value={telefono}
             onChange={(e) => setTelefono(e.target.value)}
             placeholder="+56 9 XXXX XXXX"
-            className="rounded-md border border-borde px-3 py-2 text-base outline-none focus:border-verde"
+            className="rounded-md border border-verde-claro/35 px-3 py-2 text-base outline-none focus:border-verde"
           />
         </label>
       </div>
@@ -88,7 +88,7 @@ export default function ContactForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="email@ejemplo.cl"
-          className="rounded-md border border-borde px-3 py-2 text-base outline-none focus:border-verde"
+          className="rounded-md border border-verde-claro/35 px-3 py-2 text-base outline-none focus:border-verde"
         />
       </label>
       <label className="flex flex-col gap-1">
@@ -97,7 +97,7 @@ export default function ContactForm() {
           value={mensaje}
           onChange={(e) => setMensaje(e.target.value)}
           placeholder="Cuéntanos qué tipo de propiedad estás buscando…"
-          className="min-h-[80px] resize-y rounded-md border border-borde px-3 py-2 text-base outline-none focus:border-verde"
+          className="min-h-[80px] resize-y rounded-md border border-verde-claro/35 px-3 py-2 text-base outline-none focus:border-verde"
         />
       </label>
       <button
